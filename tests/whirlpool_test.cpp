@@ -41,9 +41,10 @@ int main() {
     std::printf("      camera elevation %.1f..%.1f deg, distance %.1f..%.1f\n", minElevation, maxElevation,
                 minDistance, maxDistance);
     Check(minElevation >= kMinElevationDegrees - 0.01, "the camera stays above the whirlpool's plane");
-    Check(maxElevation > 70.0, "the camera climbs high enough to look down the vortex");
+    Check(maxElevation > 40.0, "the camera climbs high enough to look down into the vortex");
+    Check(maxElevation <= 45.0 + 1e-3, "the camera never climbs above 45 degrees");
     Check(minDistance < 10.0 && maxDistance > 22.0, "the camera comes close and pulls back to a medium view");
-    // With the 46-degree lens, looking straight down from 30 the screen is +/-12.7 high: about the
+    // With the 46-degree lens, a view from 30 spans +/-12.7 at the target: about the
     // reach of the swirl's glow. Any farther and the whirlpool would sit inside the frame.
     Check(maxDistance < 30.0, "the camera stays close enough that the whirlpool fills the screen");
     std::printf("      bank up to %.1f deg\n", maxBank);

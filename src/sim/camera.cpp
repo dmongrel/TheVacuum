@@ -31,7 +31,8 @@ CameraPose OrbitCamera(double seconds) {
     // swirl always sweeps past the viewer the way it turns, never backwards.
     const double azimuth = 0.6 - kTwoPi * seconds / 300.0;
 
-    // Height: mostly a raking view across the swirl, now and then climbing to look down the vortex.
+    // Height: mostly a raking view across the swirl, now and then climbing to 45 degrees to look
+    // down into the vortex at a slant.
     const double h         = Wander(seconds, 190.0, 77.0, 0.4);
     const double elevation = kMinElevationDegrees + (kMaxElevationDegrees - kMinElevationDegrees) * h * h;
     // Distance: from close over the swirl to a medium view. Even at its farthest, with the 46-degree
@@ -46,7 +47,7 @@ CameraPose OrbitCamera(double seconds) {
                 static_cast<float>(distance * std::cos(el) * std::sin(azimuth)),
                 static_cast<float>(distance * std::sin(el))};
     // A slow wander of the aim point keeps the vortex from being pinned to the middle of the
-    // screen; looking straight down, the aim settles on the mouth of the throat.
+    // screen; at the top of the climb, the aim settles on the mouth of the throat.
     const double wander = 2.5 * (1.0 - h);
     pose.target = {static_cast<float>(wander * std::sin(kTwoPi * seconds / 140.0)),
                    static_cast<float>(wander * std::cos(kTwoPi * seconds / 190.0)), -0.4f};

@@ -22,10 +22,10 @@ struct CameraPose {
 // Where the camera is `seconds` into the run. It always stays above the whirlpool, at least
 // kMinElevation over its plane, so the underside and the outside of the throat are never in view.
 // Distance and height drift on unrelated periods, so the view never repeats exactly: close in over
-// the swirl, out to a medium view that the whirlpool still fills, and high enough to look straight
-// down the vortex into the dark.
+// the swirl, out to a medium view that the whirlpool still fills, and up to 45 degrees, high enough
+// to look down into the vortex at a slant but never straight down it.
 constexpr double kMinElevationDegrees = 14.0;
-constexpr double kMaxElevationDegrees = 84.0;
+constexpr double kMaxElevationDegrees = 45.0;  // never looking straight down
 // The camera banks slowly from side to side, never more than this. A roll about the line of sight
 // moves nothing in the scene, so it cannot bring the underside into view.
 constexpr double kMaxBankDegrees = 15.0;

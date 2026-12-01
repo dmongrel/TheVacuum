@@ -6,7 +6,7 @@ renderer and sky.
 
 | | |
 |---|---|
-| ![From above](docs/captures/view-60.png) | ![Looking down the vortex](docs/captures/view-225.png) |
+| ![From above](docs/captures/view-60.png) | ![Looking into the vortex](docs/captures/view-225.png) |
 | ![Low over the swirl](docs/captures/view-883.png) | ![A medium view](docs/captures/view-728.png) |
 
 ## What it shows
@@ -35,12 +35,13 @@ particles are born in knots that stream down the arms together.
 
 Under the particles, the whirlpool's surface glows with gas that moves with the swirl and crowds
 into a bright ring at the lip. The surface is opaque around the vortex, so the throat shows only
-from above, down its mouth. From high overhead, the vortex descends into blackness.
+from above, down its mouth, where the walls descend into blackness.
 
-The camera always stays above the whirlpool, at least 14° over its plane. It orbits against the
-swirl, so the swirl never seems to run backwards. It drifts between close passes over the swirl,
-medium views that the whirlpool still fills from edge to edge, and a view straight down the
-vortex, and banks slowly from side to side, up to 15° either way. No two minutes look the same.
+The camera always stays above the whirlpool, between 14° and 45° over its plane, so it never
+looks straight down. It orbits against the swirl, so the swirl never seems to run backwards. It
+drifts between close passes over the swirl, medium views that the whirlpool still fills from edge
+to edge, and slanting views down into the vortex, and banks slowly from side to side, up to 15°
+either way. No two minutes look the same.
 
 ### How it works
 
