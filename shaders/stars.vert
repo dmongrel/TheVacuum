@@ -17,7 +17,7 @@ layout(set = 0, binding = 1, std430) readonly buffer Particles {
 layout(location = 0) out vec3 vColor;
 layout(location = 1) out float vSoft;
 
-const uint KIND_ARM = 0u, KIND_DIFFUSE = 1u, KIND_HIGHLIGHT = 2u;
+const uint KIND_ARM = 0u, KIND_DIFFUSE = 1u, KIND_HIGHLIGHT = 2u, KIND_GLOW = 3u;
 
 void cull() {
     gl_Position = vec4(2.0, 2.0, 2.0, 1.0);  // outside the clip volume
@@ -58,7 +58,11 @@ void main() {
     if (kind == KIND_DIFFUSE) luminosity *= 1.1;
     if (kind == KIND_ARM) luminosity *= 0.4;
     if (kind == KIND_HIGHLIGHT) luminosity *= 0.5;
-    if (kind != KIND_DIFFUSE) luminosity *= armPatches(r, theta);
+    if (kind == KIND_ARM || kind == KIND_HIGHLIGHT) {
+        luminosity *= armPatches(r, theta);
+        // The arms stay dim, close to the blue between them, until they pour into the throat.
+        luminosity *= mix(0.4, 1.0, 1.0 - smoothstep(rHub() * 0.95, rHub() * 1.7, r));
+    }
     if (r > rHub() * 1.4) luminosity *= 1.0 - dustExtinction(r, theta);
     if (luminosity <= 1e-4) {
         cull();
@@ -89,9 +93,10 @@ void main() {
     float dist = max(length(pos - cam), 1e-3);
     float flux = luminosity / (dist * dist);
 
-    // Unresolved points, about two pixels at 1080p and scaled with the window.
+    // Unresolved points, about two pixels at 1080p and scaled with the window. A glowing ball has a
+    // size in the world, so it grows as the camera comes close.
     float scale = frame.viewport.y / 1080.0;
-    float px = max(1.7 * scale * c.y, 1.0);
+    float px = kind == KIND_GLOW ? max(2.0 * c.y * frame.render.y / dist, 3.0) : max(1.7 * scale * c.y, 1.0);
     px = min(px, frame.render.w);
     gl_PointSize = px;
     gl_Position = clip;
@@ -99,5 +104,5 @@ void main() {
     // The sprite's energy is fixed whatever its size, so a big sprite is a dim one.
     float energy = flux * 60.0 / max(px * px, 1.0);
     vColor = min(b.rgb * energy, vec3(1e3));
-    vSoft = 0.0;
+    vSoft = kind == KIND_GLOW ? 2.0 : 0.0;
 }

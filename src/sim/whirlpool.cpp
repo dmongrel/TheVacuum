@@ -101,7 +101,7 @@ Polar ParticleAt(const Whirlpool& w, int arm, float offset, float age, float pat
 std::vector<Particle> GenerateParticles(const Whirlpool& w, const ParticleCounts& counts, std::uint32_t seed) {
     Rng                   rng(seed);
     std::vector<Particle> out;
-    out.reserve(counts.arm + counts.diffuse + counts.highlight);
+    out.reserve(counts.arm + counts.diffuse + counts.highlight + counts.glow);
 
     // A deep electric blue, with a little variety toward cyan.
     auto armColour = [&](Particle& p) {
@@ -134,8 +134,8 @@ std::vector<Particle> GenerateParticles(const Whirlpool& w, const ParticleCounts
         const float phase  = rng.Uniform();
         const float spread = rng.Range(0.006f, 0.022f);   // angular size of the knot, radians
         const float length = rng.Range(0.0008f, 0.004f);  // its extent along the arm, as a share of a life
-        // Two knots in five are purplish strands: longer, thinner, with more members.
-        const bool          violet = rng.Uniform() < 0.4f;
+        // Half the knots are purplish strands: longer, thinner, with more members.
+        const bool          violet = rng.Uniform() < 0.5f;
         const float         stretch = violet ? 4.0f : 1.0f;
         const std::uint32_t members = (violet ? 60 : 20) + static_cast<std::uint32_t>(rng.Uniform() * 50.0f);
         for (std::uint32_t m = 0; m < members && done < knotted; ++m, ++done) {
@@ -168,6 +168,20 @@ std::vector<Particle> GenerateParticles(const Whirlpool& w, const ParticleCounts
         const float u = rng.Uniform();
         p.b[3] = 3.0f + 40.0f * u * u * u * u;
         Set(p.c, rng.Uniform(), rng.Range(1.0f, 1.6f), std::fabs(rng.Gaussian()), 0.0f);
+        out.push_back(p);
+    }
+    // Glowing balls, here and there along the arms: most lilac, some a pale blue-white.
+    for (std::uint32_t i = 0; i < counts.glow; ++i) {
+        Particle p{};
+        Set(p.a, static_cast<float>(PickArm(w, rng)), 1.1f * w.armSpread * rng.Gaussian(), 0.03f * rng.Gaussian(),
+            static_cast<float>(Kind::Glow));
+        if (rng.Uniform() < 0.7f) {
+            Set(p.b, rng.Range(0.68f, 0.88f), rng.Range(0.40f, 0.52f), 1.0f, 0.0f);
+        } else {
+            Set(p.b, rng.Range(0.70f, 0.82f), rng.Range(0.82f, 0.92f), 1.0f, 0.0f);
+        }
+        p.b[3] = rng.Range(18.0f, 45.0f);
+        Set(p.c, rng.Uniform(), rng.Range(0.10f, 0.24f), 0.5f + 0.5f * std::fabs(rng.Gaussian()), 0.0f);
         out.push_back(p);
     }
     return out;

@@ -12,11 +12,11 @@ renderer and sky.
 ## What it shows
 
 About 786,000 particles in a deep electric blue, with brighter near-white blue stars and now and
-then a purplish strand among them, swirl in three arms around a vortex, over a haze of darker
-blue. Blobs of dark dust, drawn out along the flow, hide parts of the swirl. Out on the disc
-the arms break into bright blobs of the same shape; nearer the vortex their light thins into
-streaks. The light gathers inward: the brightest part is the lip of the vortex and the way down
-it.
+then a purplish strand or a glowing lilac ball among them, swirl in three arms around a vortex,
+over a haze of darker blue. Blobs of dark dust, drawn out along the flow, hide parts of the
+swirl. Out on the disc the arms, dim and close to the blue between them, break into lighter
+blobs of the same shape. They brighten only as they pour into the throat, where their light
+thins into streaks. The brightest part is the lip of the vortex and the way down it.
 
 Every particle lives the same life, offset in time:
 

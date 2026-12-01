@@ -34,15 +34,16 @@ vec3 swirlLight(float r, float theta) {
 
     // Brighter inward, steeply, as the flow crowds together; fading in from the outer edge.
     float radial = min(pow(rOut() / r, 1.1), 12.0) * (1.0 - smoothstep(rOut() * 0.70, rOut() * 1.02, r));
-    float body   = arms * (0.15 + 0.7 * clumps * clumps) * (0.5 + 1.0 * fine * fine) * armPatches(r, theta);
+    float body   = arms * (0.15 + 0.7 * clumps * clumps) * (0.5 + 1.0 * fine * fine) * armPatches(r, theta)
+                 * mix(0.4, 1.0, 1.0 - smoothstep(rHub() * 0.95, rHub() * 1.7, r));
     float sheet  = 0.45 * (0.3 + clumps) * (0.6 + 0.8 * fine);
     vec3  light  = (SWIRL_COLOUR * body + DEEP_COLOUR * sheet) * radial;
 
     // Now and then a thin purplish strand, drawn out along an arm by the shear of the flow.
-    float strandMask = smoothstep(0.45, 0.65, flowNoise(r, theta, 31.0, 0.7, 2)) * smoothstep(0.15, 0.6, arms);
+    float strandMask = smoothstep(0.39, 0.60, flowNoise(r, theta, 31.0, 0.7, 2)) * smoothstep(0.15, 0.6, arms);
     float ridge      = 1.0 - abs(2.0 * flowNoise(r, theta, 37.0, 2.6, 2) - 1.0);
     float strand     = ridge * ridge * ridge * ridge;
-    light += VIOLET * strand * strandMask * 3.0 * radial;
+    light += VIOLET * strand * strandMask * 2.3 * radial;
 
     light *= 1.0 - dustExtinction(r, theta);
 

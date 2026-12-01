@@ -68,6 +68,7 @@ enum class Kind : std::uint32_t {
     Arm       = 0,  // the electric-blue body of the swirl
     Diffuse   = 1,  // a faint sheet between the arms, born all round the edge
     Highlight = 2,  // the bright, nearly white-blue stars
+    Glow      = 3,  // glowing balls riding the arms, lilac to white-blue; c.y is the radius in world units
 };
 
 // Three vec4s for the GPU (std430):
@@ -85,6 +86,7 @@ struct ParticleCounts {
     std::uint32_t arm       = 560000;
     std::uint32_t diffuse   = 200000;
     std::uint32_t highlight = 26000;
+    std::uint32_t glow      = 420;
 };
 
 std::vector<Particle> GenerateParticles(const Whirlpool& w, const ParticleCounts& counts, std::uint32_t seed);
