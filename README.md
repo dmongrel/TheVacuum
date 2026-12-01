@@ -16,9 +16,13 @@ then a purplish strand or a glowing lilac ball among them, swirl in three arms a
 over a haze of darker blue. Blobs of dark dust, drawn out along the flow, hide parts of the
 swirl. The arms are narrow where they pour into the vortex and widen outward until, near the
 edge, they all but fill the gaps between them. Out on the disc the arms, dim and close to the
-blue between them, break into lighter
-blobs of the same shape. They brighten only as they pour into the throat, where their light
-thins into streaks. The brightest part is the lip of the vortex and the way down it.
+blue between them, break into lighter blobs of the same shape. They brighten only as they pour
+into the throat, where their light thins into streaks. The brightest part is the lip of the
+vortex and the way down it.
+
+The energy is at the vortex, where the matter is torn apart. Away from it the swirl calms: it
+dims, the violet and lilac fade back into blue, and the blobs, dust and glows even out, until
+near the edge it is quiet and nearly uniform.
 
 Every particle lives the same life, offset in time:
 

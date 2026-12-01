@@ -56,11 +56,12 @@ void main() {
     // throat into black.
     float luminosity = b.w;
     luminosity *= smoothstep(0.0, 0.06, s);
-    luminosity *= min(pow(rOut() / r, 1.15), 14.0);
+    luminosity *= min(pow(rOut() / r, 1.15), 14.0) * (1.0 - 0.45 * calm(r));
     luminosity *= exp(min(surfaceHeight(r), 0.0) / 1.4);
     if (kind == KIND_DIFFUSE) luminosity *= 1.1;
     if (kind == KIND_ARM) luminosity *= 0.4;
-    if (kind == KIND_HIGHLIGHT) luminosity *= 0.5;
+    if (kind == KIND_HIGHLIGHT) luminosity *= 0.5 * (1.0 - 0.5 * calm(r));
+    if (kind == KIND_GLOW) luminosity *= 1.0 - 0.8 * calm(r);
     if (kind == KIND_ARM || kind == KIND_HIGHLIGHT) {
         luminosity *= armPatches(r, theta);
         // The arms stay dim, close to the blue between them, until they pour into the throat.
@@ -106,6 +107,9 @@ void main() {
 
     // The sprite's energy is fixed whatever its size, so a big sprite is a dim one.
     float energy = flux * 60.0 / max(px * px, 1.0);
-    vColor = min(b.rgb * energy, vec3(1e3));
+    // Out where the swirl is calm, a violet or lilac particle fades back toward the swirl's blue.
+    vec3 colour = b.rgb;
+    if (kind == KIND_ARM || kind == KIND_GLOW) colour = mix(colour, vec3(0.10, 0.34, 1.0), 0.75 * calm(r));
+    vColor = min(colour * energy, vec3(1e3));
     vSoft = kind == KIND_GLOW ? 2.0 : 0.0;
 }

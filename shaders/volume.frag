@@ -29,11 +29,13 @@ vec3 viewRay(vec2 uv) {
 // The swirl's light at a point on the surface.
 vec3 swirlLight(float r, float theta) {
     float arms   = armDensity(r, theta);
-    float clumps = flowNoise(r, theta, 0.0, 1.3, 3);
-    float fine   = flowNoise(r, theta, 3.0, 4.5, 2);
+    float clumps = settle(flowNoise(r, theta, 0.0, 1.3, 3), 0.5, r);
+    float fine   = settle(flowNoise(r, theta, 3.0, 4.5, 2), 0.5, r);
 
-    // Brighter inward, steeply, as the flow crowds together; fading in from the outer edge.
-    float radial = min(pow(rOut() / r, 1.1), 12.0) * (1.0 - smoothstep(rOut() * 0.70, rOut() * 1.02, r));
+    // Brighter inward, steeply, as the flow crowds together; dimmer still where the swirl is calm;
+    // fading in from the outer edge.
+    float radial = min(pow(rOut() / r, 1.1), 12.0) * (1.0 - 0.45 * calm(r))
+                 * (1.0 - smoothstep(rOut() * 0.70, rOut() * 1.02, r));
     float body   = arms * (0.15 + 0.7 * clumps * clumps) * (0.5 + 1.0 * fine * fine) * armPatches(r, theta)
                  * mix(0.4, 1.0, 1.0 - smoothstep(rHub() * 0.95, rHub() * 1.7, r));
     float sheet  = 0.45 * (0.3 + clumps) * (0.6 + 0.8 * fine);
@@ -43,7 +45,8 @@ vec3 swirlLight(float r, float theta) {
     float strandMask = smoothstep(0.39, 0.60, flowNoise(r, theta, 31.0, 0.7, 2)) * smoothstep(0.15, 0.6, arms);
     float ridge      = 1.0 - abs(2.0 * flowNoise(r, theta, 37.0, 2.6, 2) - 1.0);
     float strand     = ridge * ridge * ridge * ridge;
-    light += VIOLET * strand * strandMask * 2.3 * radial;
+    float violet     = 1.0 - calm(r);
+    light += VIOLET * strand * strandMask * 1.5 * violet * violet * radial;
 
     light *= 1.0 - dustExtinction(r, theta);
 

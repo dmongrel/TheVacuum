@@ -51,6 +51,16 @@ float armTheta(int i, float r) {
     return frame.arms[i].x + patternAngle() - frame.timing.x * age + turned;
 }
 
+// How calm the swirl is at radius r: 0 near the vortex, where matter is torn apart and the
+// energy is, rising to 1 at the outer edge. Toward the edge everything dims, the violet fades back
+// into blue, and the blobs, clumps, dust and glows even out, so the outer swirl is quiet and
+// nearly uniform.
+float calm(float r) { return smoothstep(rHub() * 2.0, rOut() * 0.9, r); }
+
+// Pull a variation toward its mean as the swirl calms: full strength near the vortex, a third of
+// it at the edge.
+float settle(float x, float mean, float r) { return mix(x, mean, 0.7 * calm(r)); }
+
 // How much wider than armSpread the arms are at radius r: narrow where they pour into the vortex,
 // widening outward until, near the edge, they all but fill the gaps between them.
 float armWidening(float r) {
@@ -201,7 +211,7 @@ float dustExtinction(float r, float theta) {
     float strays  = flowNoiseLong(r, theta, 23.0, 0.9, 2.5);
     float dust = min(lane, 1.0) * smoothstep(0.40, 0.56, patches)
                + 0.75 * smoothstep(0.60, 0.72, strays);
-    return clamp(dust, 0.0, 1.0) * 0.95 * reach;
+    return clamp(dust, 0.0, 1.0) * 0.95 * reach * (1.0 - 0.55 * calm(r));
 }
 
 // How bright the arms are at (r, theta), as a factor round 1. Out on the disc the arms break into
@@ -211,7 +221,7 @@ float armPatches(float r, float theta) {
     float n     = tiledFbm(flowTracer(r, theta), PATCH_CELLS, 53.0);
     float blobs = mix(0.15, 1.7, smoothstep(0.40, 0.62, flowNoiseLong(r, theta, 53.0, 0.55, 2.5)));
     float lines = mix(0.75, 1.2, n);
-    return mix(lines, blobs, smoothstep(rHub() * 1.6, rHub() * 3.6, r));
+    return settle(mix(lines, blobs, smoothstep(rHub() * 1.6, rHub() * 3.6, r)), 1.0, r);
 }
 
 // ---- the surface ---------------------------------------------------------------------------
