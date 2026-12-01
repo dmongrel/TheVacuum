@@ -95,7 +95,7 @@ target_link_libraries(saver PRIVATE gdi32 shell32 user32 ole32 windowscodecs)
 # camera expects.
 
 enable_testing()
-add_executable(whirlpool_test tests/whirlpool_test.cpp src/sim/whirlpool.cpp src/sim/camera.cpp)
+add_executable(whirlpool_test tests/whirlpool_test.cpp src/sim/whirlpool.cpp src/sim/camera.cpp src/sim/asteroids.cpp)
 target_include_directories(whirlpool_test PRIVATE src)
 target_compile_options(whirlpool_test PRIVATE -Wall -Wextra)
 target_link_options(whirlpool_test PRIVATE -static)

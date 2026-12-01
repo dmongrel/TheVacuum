@@ -5,6 +5,8 @@
 // of Frame must match FrameUniforms in src/render/renderer.cpp.
 
 #define ARM_COUNT 3
+#define MAX_ROCKS 6     // asteroids in view at once (kMaxRocks in src/render/renderer.cpp)
+#define ROCK_VEC4S 8    // vec4s per asteroid; see shaders/rock.glsl
 
 layout(set = 0, binding = 0, std140) uniform Frame {
     mat4 viewProj;
@@ -16,6 +18,8 @@ layout(set = 0, binding = 0, std140) uniform Frame {
     vec4 shape;     // x: rOut, y: rHub, z: rEnd, w: depth
     vec4 timing;    // x: pattern speed (rad/s), y: lifetime (s), z: flow-noise phase 0..1, w: arm spread
     vec4 arms[ARM_COUNT];  // per arm: (birth angle at t = 0, weight, 0, 0)
+    vec4 rockInfo;         // x: asteroids in use (0..MAX_ROCKS)
+    vec4 rocks[MAX_ROCKS * ROCK_VEC4S];
 } frame;
 
 const float PI     = 3.14159265358979;

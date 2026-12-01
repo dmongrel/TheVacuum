@@ -5,6 +5,7 @@
 #include "render/image_io.h"
 #include "render/shaders_embedded.h"
 #include "resource.h"
+#include "sim/asteroids.h"
 #include "sim/camera.h"
 #include "sim/whirlpool.h"
 
@@ -23,6 +24,12 @@ constexpr std::uint32_t kFramesInFlight = 2;
 constexpr VkFormat      kHdrFormat      = VK_FORMAT_R16G16B16A16_SFLOAT;
 constexpr std::uint32_t kBloomMips      = 7;
 constexpr float         kFovY           = 0.80f;  // radians, about 46 degrees
+// Asteroids: at most this many in view at once (MAX_ROCKS in shaders/common.glsl), each with this
+// many vec4s of state (ROCK_VEC4S, laid out in shaders/rock.glsl) and this many particle slots for
+// its sparks and debris (ROCK_PARTICLES in shaders/debris.vert).
+constexpr int           kMaxRocks       = 6;
+constexpr int           kRockVec4s      = 8;
+constexpr std::uint32_t kRockParticles  = 4096;
 
 // GPU timestamps around each pass of the first window, averaged into the log: the profile that
 // decides between code paths. Stamps: start, volume, sky and
@@ -41,7 +48,30 @@ struct FrameUniforms {
     float shape[4];
     float timing[4];
     float arms[sim::kArmCount][4];
+    float rockInfo[4];
+    float rocks[kMaxRocks * kRockVec4s][4];
 };
+
+// One asteroid's state for the shaders: see the layout in shaders/rock.glsl.
+void PackRock(const sim::Flight& f, double seconds, float (*out)[4]) {
+    const sim::RockState now   = sim::SampleFlight(f, seconds);
+    const double         brk   = sim::BreakupTime(f);
+    const sim::RockState split = sim::SampleFlight(f, brk);
+    auto set = [&](int i, float x, float y, float z, float w) {
+        out[i][0] = x;
+        out[i][1] = y;
+        out[i][2] = z;
+        out[i][3] = w;
+    };
+    set(0, now.position.x, now.position.y, now.position.z, now.size);
+    set(1, now.rotation[0], now.rotation[1], now.rotation[2], now.rotation[3]);
+    set(2, now.velocity.x, now.velocity.y, now.velocity.z, now.heat);
+    set(3, now.cell, now.solid, static_cast<float>(f.seed % 997u) * 0.37f, f.throat ? 1.0f : 0.0f);
+    set(4, split.position.x, split.position.y, split.position.z, static_cast<float>(seconds - brk));
+    set(5, f.to.x, f.to.y, f.to.z, static_cast<float>(sim::LandingTime(f) - brk));
+    set(6, split.rotation[0], split.rotation[1], split.rotation[2], split.rotation[3]);
+    set(7, split.velocity.x, split.velocity.y, split.velocity.z, split.size);
+}
 
 enum class Blend { None, Volume, Additive, Alpha };
 
@@ -122,6 +152,8 @@ private:
     VkPipeline            composite_  = VK_NULL_HANDLE;
     std::uint32_t         volumeScale_ = 1;  // the volume is drawn at 1/scale resolution (cheap: one surface hit per pixel)
     VkPipeline            stars_      = VK_NULL_HANDLE;
+    VkPipeline            rocks_      = VK_NULL_HANDLE;  // the solid asteroids, traced
+    VkPipeline            debris_     = VK_NULL_HANDLE;  // their sparks and debris
     std::vector<std::pair<std::string, VkShaderModule>> modules_;
 
     Buffer        starBuffer_;
@@ -321,7 +353,9 @@ bool VulkanRenderer::Init() {
     composite_ = MakePipeline("fullscreen.vert", "composite.frag", kHdrFormat, Blend::Volume,
                               VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST);
     stars_  = MakePipeline("stars.vert", "stars.frag", kHdrFormat, Blend::Additive, VK_PRIMITIVE_TOPOLOGY_POINT_LIST);
-    if (!sky_ || !volume_ || !composite_ || !stars_) return false;
+    rocks_  = MakePipeline("rock.vert", "rock.frag", kHdrFormat, Blend::Alpha, VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST);
+    debris_ = MakePipeline("debris.vert", "stars.frag", kHdrFormat, Blend::Additive, VK_PRIMITIVE_TOPOLOGY_POINT_LIST);
+    if (!sky_ || !volume_ || !composite_ || !stars_ || !rocks_ || !debris_) return false;
 
     // VACUUM_VOLUME_SCALE=1 marches the volume at full resolution, for comparison.
     wchar_t scale[8];
@@ -415,7 +449,7 @@ VulkanRenderer::~VulkanRenderer() {
     if (framePool_) vkDestroyCommandPool(device, framePool_, nullptr);
     ctx_->Destroy(starBuffer_);
     ctx_->Destroy(deepField_);
-    for (VkPipeline p : {sky_, volume_, composite_, stars_}) {
+    for (VkPipeline p : {sky_, volume_, composite_, stars_, rocks_, debris_}) {
         if (p) vkDestroyPipeline(device, p, nullptr);
     }
     for (auto& [name, m] : modules_) vkDestroyShaderModule(device, m, nullptr);
@@ -748,6 +782,13 @@ void VulkanRenderer::FillUniforms(const Target& t, double seconds, FrameUniforms
         u.arms[i][2] = 0.0f;
         u.arms[i][3] = 0.0f;
     }
+
+    // The asteroids in view, nearest their end first if there are ever too many.
+    const std::vector<sim::Flight> flights = sim::FlightsAt(seconds);
+    const int count = std::min<int>(static_cast<int>(flights.size()), kMaxRocks);
+    const std::size_t skip = flights.size() - static_cast<std::size_t>(count);
+    for (int k = 0; k < count; ++k) PackRock(flights[skip + k], seconds, &u.rocks[k * kRockVec4s]);
+    u.rockInfo[0] = static_cast<float>(count);
 }
 
 void VulkanRenderer::Record(VkCommandBuffer cmd, Target& t, bool first) {
@@ -809,6 +850,11 @@ void VulkanRenderer::Record(VkCommandBuffer cmd, Target& t, bool first) {
     Stamp(cmd, first, 2);
     vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, stars_);
     vkCmdDraw(cmd, starCount_, 1, 0, 0);
+    // The asteroids over the swirl, then their sparks and debris.
+    vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, rocks_);
+    vkCmdDraw(cmd, 6, kMaxRocks, 0, 0);
+    vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, debris_);
+    vkCmdDraw(cmd, kMaxRocks * kRockParticles, 1, 0, 0);
     vkCmdEndRendering(cmd);
     Stamp(cmd, first, 3);
 

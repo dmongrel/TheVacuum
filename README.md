@@ -47,6 +47,16 @@ drifts between close passes over the swirl, medium views that the whirlpool stil
 to edge, and slanting views down into the vortex, and banks slowly from side to side, up to 15°
 either way. No two minutes look the same.
 
+Every so often, about one every 17 seconds, an asteroid falls in from behind the camera: a chipped,
+lumpy rock, mostly small, now and then a big one, tumbling as it goes. The vortex lights it a
+bright blue-white; its far side takes the indigo of the swirl below. Most fall onto an arm; about
+a third arc down into the throat. As it falls it shrinks, so the whirlpool it falls toward seems
+far off and immense. Near the surface it glows like a meteor, the face it travels toward hottest,
+orange to yellow, with sparks streaming off behind. Just before it hits it turns to blocks and
+breaks into glowing pieces, which stream on to the surface and join the swirl, cooling to its
+blue: on an arm they shear away along it and fade in, and in the throat they whip round and go
+down into the dark.
+
 ### How it works
 
 The flow has a closed form: r^1.5 falls linearly with age, and a particle orbits at
@@ -59,7 +69,14 @@ The surface is z = −depth · (1/r² − 1/rOut²): flat outside, dished toward
 throat. For each pixel, [`shaders/volume.frag`](shaders/volume.frag) finds where the view ray
 first dips below the surface and shades the swirl's gas or the throat's walls there. Particles near
 the vortex test the same surface between themselves and the camera, so the walls of the throat
-hide each other and the opaque ring hides the throat from low angles. A bloom from the scene's mip
+hide each other and the opaque ring hides the throat from low angles.
+
+The asteroids are scheduled from the time alone, like everything else: time is cut into 16 s
+slots, and a hash of each slot's number gives its flights ([`src/sim/asteroids.h`](src/sim/asteroids.h)).
+Each rock is traced on a camera-facing quad as a signed-distance shape, then, as it breaks up,
+as voxels on a grid that grows coarser ([`shaders/rock.frag`](shaders/rock.frag)). Its sparks and
+debris are points ([`shaders/debris.vert`](shaders/debris.vert)); the debris takes the whirlpool's
+own flow from where it lands. A bloom from the scene's mip
 chain and an ACES curve finish the frame.
 
 ## Installing
@@ -79,8 +96,9 @@ cmake --build build
 ```
 
 This builds `build/the-vacuum.scr`. The test checks that the camera never goes below the
-whirlpool, that every particle's life runs from the outer edge to the bottom of the throat, and
-that the swirl turns about twice as fast as The Milky Way.
+whirlpool, that every particle's life runs from the outer edge to the bottom of the throat, that
+the swirl turns about twice as fast as The Milky Way, and that the asteroids come at the right
+rate, start behind the camera, keep clear of it, and land on an arm or in the throat, in view.
 
 No Vulkan SDK is needed: [volk](third_party/volk) loads `vulkan-1.dll` at run time. The shaders are
 compiled with `glslc -Werror` and embedded in the `.scr`.
@@ -116,12 +134,15 @@ prints the GPU time per pass.
 src/main.cpp, src/app/      arguments, windows per monitor, input gate, the loop, log
 src/sim/whirlpool.*         the model: shape, flow, particle generation
 src/sim/camera.*            the orbit above the whirlpool
+src/sim/asteroids.*         when the asteroids fall, their paths, heat and breakup
 src/render/                 Vulkan: context, renderer (surface, sky, particles, bloom, tonemap)
 shaders/common.glsl         the frame's uniforms, the surface, the arms, flowing noise
 shaders/volume.frag         the surface: the swirl's gas and the throat
 shaders/stars.vert          every particle's place in its life
 shaders/sky.frag            stars and Hubble deep-field galaxies
-tests/whirlpool_test.cpp    the camera, a particle's life, the speed
+shaders/rock.*              an asteroid's shape and light, traced whole, then as voxels
+shaders/debris.vert         an asteroid's glow, sparks and debris
+tests/whirlpool_test.cpp    the camera, a particle's life, the speed, the asteroids
 ```
 
 ## License
