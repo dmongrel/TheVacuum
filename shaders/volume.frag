@@ -34,7 +34,7 @@ vec3 swirlLight(float r, float theta) {
 
     // Brighter inward, steeply, as the flow crowds together; fading in from the outer edge.
     float radial = min(pow(rOut() / r, 1.1), 12.0) * (1.0 - smoothstep(rOut() * 0.70, rOut() * 1.02, r));
-    float body   = arms * (0.15 + 0.7 * clumps * clumps) * (0.5 + 1.0 * fine * fine);
+    float body   = arms * (0.15 + 0.7 * clumps * clumps) * (0.5 + 1.0 * fine * fine) * armPatches(r, theta);
     float sheet  = 0.45 * (0.3 + clumps) * (0.6 + 0.8 * fine);
     vec3  light  = (SWIRL_COLOUR * body + DEEP_COLOUR * sheet) * radial;
 

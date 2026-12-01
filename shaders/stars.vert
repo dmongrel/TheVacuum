@@ -58,6 +58,7 @@ void main() {
     if (kind == KIND_DIFFUSE) luminosity *= 1.1;
     if (kind == KIND_ARM) luminosity *= 0.4;
     if (kind == KIND_HIGHLIGHT) luminosity *= 0.5;
+    if (kind != KIND_DIFFUSE) luminosity *= armPatches(r, theta);
     if (r > rHub() * 1.4) luminosity *= 1.0 - dustExtinction(r, theta);
     if (luminosity <= 1e-4) {
         cull();

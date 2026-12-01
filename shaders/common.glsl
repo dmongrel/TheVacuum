@@ -115,25 +115,92 @@ float flowNoise(float r, float theta, float z, float freq, int octaves) {
     return mix(a, b, abs(2.0 * f - 1.0));
 }
 
+// The same, with blobs drawn out along the flow: `stretch` times as long round the whirlpool as
+// they are wide across it. The radius feeds a third axis, so the noise varies faster across the
+// flow than along it.
+float flowLayerLong(float r, float theta, float age, float seed, float freq, float stretch) {
+    float a = theta - angularSpeed(r) * age;
+    vec3  q = vec3(r * cos(a), r * sin(a), r * sqrt(stretch * stretch - 1.0));
+    return fbm(q * freq + seed, 3);
+}
+
+float flowNoiseLong(float r, float theta, float seed, float freq, float stretch) {
+    float f = frame.timing.z;
+    float a = flowLayerLong(r, theta, f * FLOW_PERIOD, seed, freq, stretch);
+    float b = flowLayerLong(r, theta, fract(f + 0.5) * FLOW_PERIOD, seed + 41.7, freq, stretch);
+    return mix(a, b, abs(2.0 * f - 1.0));
+}
+
+// ---- patches that ride the flow ------------------------------------------------------------
+
+// Where the material now at (r, theta) sits in the flow, as two numbers that stay fixed for it as
+// it travels: x, the angle it was born at (relative to the arm pattern), and y, its birth time
+// (both as a share of a turn or a life). A particle's x and y never change, so noise drawn in
+// these coordinates moves exactly with the particles. One cell spans a few seconds of birth time:
+// out on the disc that is a short, fat blob drawn out along the flow; near the vortex, where the
+// flow turns fast and the shear is strong, the same cell is a long thin streak.
+vec2 flowTracer(float r, float theta) {
+    float u      = max(r * sqrt(r), 1e-4);
+    float age    = (frame.flow.z - u) / frame.flow.y;
+    float turned = frame.flow.x / frame.flow.y * log(frame.flow.z / u);
+    float born   = theta - patternAngle() + frame.timing.x * age - turned;
+    return vec2(fract(born / TWO_PI), fract(age / frame.timing.y - cycleTime() / frame.timing.y));
+}
+
+// Value noise that tiles with the given whole-number period on each axis, so it has no seam where
+// the tracer's coordinates wrap.
+float tiledNoise(vec2 p, vec2 period, float seed) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    float n00 = hash13(vec3(mod(i, period), seed));
+    float n10 = hash13(vec3(mod(i + vec2(1, 0), period), seed));
+    float n01 = hash13(vec3(mod(i + vec2(0, 1), period), seed));
+    float n11 = hash13(vec3(mod(i + vec2(1, 1), period), seed));
+    return mix(mix(n00, n10, f.x), mix(n01, n11, f.x), f.y);
+}
+
+float tiledFbm(vec2 q, vec2 cells, float seed) {
+    float sum = 0.0, amp = 0.5;
+    for (int i = 0; i < 3; ++i) {
+        sum += amp * tiledNoise(q * cells, cells, seed + float(i) * 7.3);
+        cells *= 2.0;
+        amp *= 0.5;
+    }
+    return sum / 0.875;
+}
+
+const vec2 PATCH_CELLS = vec2(48.0, 16.0);  // across: 48 per turn; along: 16 per life
+
 // ---- dust ----------------------------------------------------------------------------------
 
 // How much light dark dust swallows at (r, theta), 0 to 0.95. Lanes run along the inner edge
-// of each arm, broken into patches that stream with the flow, with stray dark filaments between
-// the arms. The dust thins out toward the lip, so the mouth of the vortex stays the brightest part,
-// and toward the outer edge. The gas and the particles both pass through it.
+// of each arm, broken into blobs that ride the flow, with stray dark wisps between the arms. The
+// dust thins out toward the lip, so the mouth of the vortex stays the brightest part, and toward
+// the outer edge. The gas and the particles both pass through it.
 float dustExtinction(float r, float theta) {
+    float reach = smoothstep(rHub() * 1.4, rHub() * 3.2, r) * (1.0 - smoothstep(rOut() * 0.75, rOut(), r));
+    if (reach <= 0.0) return 0.0;
     float lane = 0.0;
     for (int i = 0; i < ARM_COUNT; ++i) {
-        float d = (wrapPi(theta - armTheta(i, r)) - 1.1 * frame.timing.w) / (0.8 * frame.timing.w);
+        float d = (wrapPi(theta - armTheta(i, r)) - 1.1 * frame.timing.w) / (1.2 * frame.timing.w);
         lane += exp(-0.5 * d * d);
     }
-    float patches  = flowNoise(r, theta, 11.0, 0.9, 2);
-    float wisps    = flowNoise(r, theta, 23.0, 2.2, 2);
-    float filament = 1.0 - abs(2.0 * wisps - 1.0);
-    float dust = min(lane, 1.0) * smoothstep(0.30, 0.50, patches)
-               + 0.8 * smoothstep(0.72, 0.90, filament) * smoothstep(0.40, 0.60, patches);
-    float reach = smoothstep(rHub() * 1.4, rHub() * 3.2, r) * (1.0 - smoothstep(rOut() * 0.75, rOut(), r));
+    float patches = flowNoiseLong(r, theta, 11.0, 0.55, 2.5);
+    float strays  = flowNoiseLong(r, theta, 23.0, 0.9, 2.5);
+    float dust = min(lane, 1.0) * smoothstep(0.40, 0.56, patches)
+               + 0.75 * smoothstep(0.60, 0.72, strays);
     return clamp(dust, 0.0, 1.0) * 0.95 * reach;
+}
+
+// How bright the arms are at (r, theta), as a factor round 1. Out on the disc the arms break into
+// bright blobs, the same shape as the dust; toward the vortex the variation turns into streaks
+// that ride the flow, wound thin by its shear.
+float armPatches(float r, float theta) {
+    float n     = tiledFbm(flowTracer(r, theta), PATCH_CELLS, 53.0);
+    float blobs = mix(0.15, 1.7, smoothstep(0.40, 0.62, flowNoiseLong(r, theta, 53.0, 0.55, 2.5)));
+    float lines = mix(0.75, 1.2, n);
+    return mix(lines, blobs, smoothstep(rHub() * 1.6, rHub() * 3.6, r));
 }
 
 // ---- the surface ---------------------------------------------------------------------------
