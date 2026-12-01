@@ -53,9 +53,12 @@ void main() {
     // throat into black.
     float luminosity = b.w;
     luminosity *= smoothstep(0.0, 0.06, s);
-    luminosity *= min(pow(rOut() / r, 0.75), 6.0);
+    luminosity *= min(pow(rOut() / r, 1.15), 14.0);
     luminosity *= exp(min(surfaceHeight(r), 0.0) / 1.4);
     if (kind == KIND_DIFFUSE) luminosity *= 1.1;
+    if (kind == KIND_ARM) luminosity *= 0.4;
+    if (kind == KIND_HIGHLIGHT) luminosity *= 0.5;
+    if (r > rHub() * 1.4) luminosity *= 1.0 - dustExtinction(r, theta);
     if (luminosity <= 1e-4) {
         cull();
         return;

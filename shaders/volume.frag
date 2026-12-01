@@ -15,7 +15,9 @@
 layout(location = 0) in vec2 vUV;
 layout(location = 0) out vec4 outColor;
 
-const vec3 SWIRL_COLOUR = vec3(0.10, 0.42, 1.00);  // electric blue
+const vec3 SWIRL_COLOUR = vec3(0.08, 0.34, 1.00);  // electric blue, on the arms
+const vec3 DEEP_COLOUR  = vec3(0.07, 0.16, 0.95);  // the deeper blue between the arms
+const vec3 VIOLET       = vec3(0.42, 0.22, 1.00);  // the purplish strands along the arms
 const vec3 HOT_COLOUR   = vec3(0.30, 0.62, 1.00);  // where the swirl crowds into the lip
 const float FLOOR       = -14.0;                   // below the bottom of the throat
 
@@ -30,18 +32,26 @@ vec3 swirlLight(float r, float theta) {
     float clumps = flowNoise(r, theta, 0.0, 1.3, 3);
     float fine   = flowNoise(r, theta, 3.0, 4.5, 2);
 
-    // Brighter inward, as the flow crowds together; fading in from the outer edge.
-    float radial = min(pow(rOut() / r, 0.8), 6.0) * (1.0 - smoothstep(rOut() * 0.70, rOut() * 1.02, r));
-    float body   = arms * (0.25 + 1.5 * clumps * clumps) * (0.5 + 1.0 * fine * fine);
-    float sheet  = 0.34 * (0.3 + clumps) * (0.6 + 0.8 * fine);
-    vec3  light  = SWIRL_COLOUR * (body + sheet) * radial;
+    // Brighter inward, steeply, as the flow crowds together; fading in from the outer edge.
+    float radial = min(pow(rOut() / r, 1.1), 12.0) * (1.0 - smoothstep(rOut() * 0.70, rOut() * 1.02, r));
+    float body   = arms * (0.15 + 0.7 * clumps * clumps) * (0.5 + 1.0 * fine * fine);
+    float sheet  = 0.45 * (0.3 + clumps) * (0.6 + 0.8 * fine);
+    vec3  light  = (SWIRL_COLOUR * body + DEEP_COLOUR * sheet) * radial;
+
+    // Now and then a thin purplish strand, drawn out along an arm by the shear of the flow.
+    float strandMask = smoothstep(0.45, 0.65, flowNoise(r, theta, 31.0, 0.7, 2)) * smoothstep(0.15, 0.6, arms);
+    float ridge      = 1.0 - abs(2.0 * flowNoise(r, theta, 37.0, 2.6, 2) - 1.0);
+    float strand     = ridge * ridge * ridge * ridge;
+    light += VIOLET * strand * strandMask * 3.0 * radial;
+
+    light *= 1.0 - dustExtinction(r, theta);
 
     // A bright ring of gas packed against the lip.
     // (Squared by hand: pow() of a negative base is undefined, and NaN on some drivers.)
     float dl  = (r - rHub() * 1.15) / (rHub() * 0.35);
     float lip = exp(-dl * dl);
     float grain = flowNoise(r, theta, 7.0, 9.0, 2);
-    light += HOT_COLOUR * lip * fine * fine * (0.3 + 1.6 * grain * grain) * 1.4;
+    light += HOT_COLOUR * lip * fine * fine * (0.3 + 1.6 * grain * grain) * 2.4;
     return light * 0.045;
 }
 
@@ -49,7 +59,7 @@ vec3 swirlLight(float r, float theta) {
 vec3 throatLight(float r, float theta, float z) {
     float streaks = flowNoise(r, theta, z * 0.6, 3.0, 3);
     float fade    = exp(z / 1.1);
-    return SWIRL_COLOUR * (0.2 + 1.6 * streaks * streaks) * fade * 0.16;
+    return mix(SWIRL_COLOUR, HOT_COLOUR, fade) * (0.2 + 1.6 * streaks * streaks) * fade * 0.30;
 }
 
 void main() {

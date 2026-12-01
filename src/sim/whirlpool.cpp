@@ -103,10 +103,15 @@ std::vector<Particle> GenerateParticles(const Whirlpool& w, const ParticleCounts
     std::vector<Particle> out;
     out.reserve(counts.arm + counts.diffuse + counts.highlight);
 
-    // Electric blue, with a little variety toward cyan and toward violet.
+    // A deep electric blue, with a little variety toward cyan.
     auto armColour = [&](Particle& p) {
         const float v = rng.Uniform();
-        Set(p.b, 0.10f + 0.12f * v, 0.42f + 0.18f * v, 1.0f, 0.0f);
+        Set(p.b, 0.07f + 0.10f * v, 0.30f + 0.16f * v, 1.0f, 0.0f);
+    };
+    // Purplish blue, for the strands.
+    auto violetColour = [&](Particle& p) {
+        const float v = rng.Uniform();
+        Set(p.b, 0.36f + 0.14f * v, 0.20f + 0.08f * v, 1.0f, 0.0f);
     };
 
     // Most arm particles are scattered evenly; the rest are born in knots of a few dozen that share
@@ -129,14 +134,17 @@ std::vector<Particle> GenerateParticles(const Whirlpool& w, const ParticleCounts
         const float phase  = rng.Uniform();
         const float spread = rng.Range(0.006f, 0.022f);   // angular size of the knot, radians
         const float length = rng.Range(0.0008f, 0.004f);  // its extent along the arm, as a share of a life
-        const std::uint32_t members = 20 + static_cast<std::uint32_t>(rng.Uniform() * 50.0f);
+        // Two knots in five are purplish strands: longer, thinner, with more members.
+        const bool          violet = rng.Uniform() < 0.4f;
+        const float         stretch = violet ? 4.0f : 1.0f;
+        const std::uint32_t members = (violet ? 60 : 20) + static_cast<std::uint32_t>(rng.Uniform() * 50.0f);
         for (std::uint32_t m = 0; m < members && done < knotted; ++m, ++done) {
             Particle p{};
-            Set(p.a, static_cast<float>(arm), offset + spread * rng.Gaussian(), radial + 0.004f * rng.Gaussian(),
-                static_cast<float>(Kind::Arm));
-            armColour(p);
+            Set(p.a, static_cast<float>(arm), offset + spread / stretch * rng.Gaussian(),
+                radial + 0.004f * rng.Gaussian(), static_cast<float>(Kind::Arm));
+            if (violet) violetColour(p); else armColour(p);
             p.b[3] = rng.Range(0.8f, 1.8f);
-            const float ph = phase + length * rng.Gaussian();
+            const float ph = phase + length * stretch * rng.Gaussian();
             Set(p.c, ph - std::floor(ph), 1.0f, std::fabs(rng.Gaussian()), 0.0f);
             out.push_back(p);
         }
@@ -155,7 +163,7 @@ std::vector<Particle> GenerateParticles(const Whirlpool& w, const ParticleCounts
         Set(p.a, static_cast<float>(PickArm(w, rng)), 1.3f * w.armSpread * rng.Gaussian(), 0.04f * rng.Gaussian(),
             static_cast<float>(Kind::Highlight));
         const float v = rng.Uniform();
-        Set(p.b, 0.74f + 0.12f * v, 0.86f + 0.08f * v, 1.0f, 0.0f);
+        Set(p.b, 0.62f + 0.14f * v, 0.78f + 0.10f * v, 1.0f, 0.0f);
         // Most are modest; a few are very bright.
         const float u = rng.Uniform();
         p.b[3] = 3.0f + 40.0f * u * u * u * u;

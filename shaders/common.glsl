@@ -115,6 +115,27 @@ float flowNoise(float r, float theta, float z, float freq, int octaves) {
     return mix(a, b, abs(2.0 * f - 1.0));
 }
 
+// ---- dust ----------------------------------------------------------------------------------
+
+// How much light dark dust swallows at (r, theta), 0 to 0.95. Lanes run along the inner edge
+// of each arm, broken into patches that stream with the flow, with stray dark filaments between
+// the arms. The dust thins out toward the lip, so the mouth of the vortex stays the brightest part,
+// and toward the outer edge. The gas and the particles both pass through it.
+float dustExtinction(float r, float theta) {
+    float lane = 0.0;
+    for (int i = 0; i < ARM_COUNT; ++i) {
+        float d = (wrapPi(theta - armTheta(i, r)) - 1.1 * frame.timing.w) / (0.8 * frame.timing.w);
+        lane += exp(-0.5 * d * d);
+    }
+    float patches  = flowNoise(r, theta, 11.0, 0.9, 2);
+    float wisps    = flowNoise(r, theta, 23.0, 2.2, 2);
+    float filament = 1.0 - abs(2.0 * wisps - 1.0);
+    float dust = min(lane, 1.0) * smoothstep(0.30, 0.50, patches)
+               + 0.8 * smoothstep(0.72, 0.90, filament) * smoothstep(0.40, 0.60, patches);
+    float reach = smoothstep(rHub() * 1.4, rHub() * 3.2, r) * (1.0 - smoothstep(rOut() * 0.75, rOut(), r));
+    return clamp(dust, 0.0, 1.0) * 0.95 * reach;
+}
+
 // ---- the surface ---------------------------------------------------------------------------
 
 // How much of what lies below the surface it hides at (r, theta). Opaque round the vortex, so the
