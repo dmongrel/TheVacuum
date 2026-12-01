@@ -55,7 +55,7 @@ void main() {
     luminosity *= smoothstep(0.0, 0.06, s);
     luminosity *= min(pow(rOut() / r, 0.75), 6.0);
     luminosity *= exp(min(surfaceHeight(r), 0.0) / 1.4);
-    if (kind == KIND_DIFFUSE) luminosity *= 0.6;
+    if (kind == KIND_DIFFUSE) luminosity *= 1.1;
     if (luminosity <= 1e-4) {
         cull();
         return;

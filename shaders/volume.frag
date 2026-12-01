@@ -33,7 +33,7 @@ vec3 swirlLight(float r, float theta) {
     // Brighter inward, as the flow crowds together; fading in from the outer edge.
     float radial = min(pow(rOut() / r, 0.8), 6.0) * (1.0 - smoothstep(rOut() * 0.70, rOut() * 1.02, r));
     float body   = arms * (0.25 + 1.5 * clumps * clumps) * (0.5 + 1.0 * fine * fine);
-    float sheet  = 0.16 * (0.3 + clumps) * (0.6 + 0.8 * fine);
+    float sheet  = 0.34 * (0.3 + clumps) * (0.6 + 0.8 * fine);
     vec3  light  = SWIRL_COLOUR * (body + sheet) * radial;
 
     // A bright ring of gas packed against the lip.

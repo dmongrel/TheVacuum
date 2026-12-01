@@ -19,7 +19,7 @@ in three arms around a vortex. Every particle lives the same life, offset in tim
    rotation at mid-radius, a turn every 6.6 s at the lip of the vortex, several turns a second
    in the throat.
 3. It drops over the lip and down the throat, fading into black. There its life ends, and it is
-   born again at the edge, about 64 seconds after it was born the last time.
+   born again at the edge, about 80 seconds after it was born the last time.
 
 No arm is drawn as a shape. Every particle follows the same path, and the ones born at one point
 lie along a logarithmic spiral, so the arms are made by the flow itself. A share of the

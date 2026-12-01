@@ -33,9 +33,9 @@ struct Whirlpool {
     // Angular speed C / r^1.5, rad/s. At r = 8 this is 0.12 rad/s, about twice The Milky Way's
     // rotation at the same radius; the lip turns once in 6.6 s, the throat several times a second.
     float spin = 2.7f;
-    // How fast r^1.5 falls, per second. Sets both the time from birth to the lip (about a minute)
-    // and how tightly the arms wind (about a turn and a quarter from the edge to the lip).
-    float inflow = 1.0f;
+    // How fast r^1.5 falls, per second. Sets both the time from birth to the lip (about 76 s)
+    // and how tightly the arms wind (nearly a turn and a half from the edge to the lip).
+    float inflow = 0.8f;
     // The arms' birth points turn at this fraction of the outer edge's angular speed.
     float patternFraction = 0.5f;
 
@@ -43,7 +43,7 @@ struct Whirlpool {
     // the throat. At the lip it is -0.4; at the bottom, about -9.
     float depth = 1.6f;
 
-    float armSpread = 0.16f;  // Gaussian sigma of a particle's angle about its arm, radians
+    float armSpread = 0.22f;  // Gaussian sigma of a particle's angle about its arm, radians
 
     std::array<float, kArmCount> armAngle{0.0f, 2.2f, 4.15f};  // birth angles at t = 0
     std::array<float, kArmCount> armWeight{1.0f, 0.8f, 0.6f};  // share of the arm particles
