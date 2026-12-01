@@ -1,0 +1,14 @@
+#include <windows.h>
+#include "src/resource.h"
+
+// String 1 is the name Windows shows in the Screen Saver Settings list.
+STRINGTABLE
+BEGIN
+    1 "The Vacuum"
+END
+
+CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "the-vacuum.manifest"
+
+// The background sky: the Hubble eXtreme Deep Field, public domain with credit
+// (THIRD_PARTY_NOTICES.md). The same image The Milky Way uses.
+IDR_DEEP_FIELD RCDATA "assets/sky/deep-field.jpg"
