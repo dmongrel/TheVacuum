@@ -34,9 +34,10 @@ CameraPose OrbitCamera(double seconds) {
     // Height: mostly a raking view across the swirl, now and then climbing to look down the vortex.
     const double h         = Wander(seconds, 190.0, 77.0, 0.4);
     const double elevation = kMinElevationDegrees + (kMaxElevationDegrees - kMinElevationDegrees) * h * h;
-    // Distance: from close over the swirl to far enough to see it whole.
+    // Distance: from close over the swirl to a medium view. Even at its farthest, with the 46-degree
+    // lens, the whirlpool fills the screen or runs off its edges.
     const double d        = Wander(seconds, 250.0, 101.0, 2.1);
-    const double distance = 11.0 + 33.0 * d * d;
+    const double distance = 9.0 + 17.0 * d * d;
 
     const double el = Clamp(elevation, kMinElevationDegrees, kMaxElevationDegrees) * kTwoPi / 360.0;
 

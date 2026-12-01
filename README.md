@@ -7,7 +7,7 @@ renderer and sky.
 | | |
 |---|---|
 | ![From above](docs/captures/view-60.png) | ![Looking down the vortex](docs/captures/view-225.png) |
-| ![Low over the swirl](docs/captures/view-883.png) | ![From afar](docs/captures/view-728.png) |
+| ![Low over the swirl](docs/captures/view-883.png) | ![A medium view](docs/captures/view-728.png) |
 
 ## What it shows
 
@@ -39,8 +39,8 @@ from above, down its mouth. From high overhead, the vortex descends into blackne
 
 The camera always stays above the whirlpool, at least 14° over its plane. It orbits against the
 swirl, so the swirl never seems to run backwards. It drifts between close passes over the swirl,
-distant views of the whole whirlpool, and a view straight down the vortex, and banks slowly from
-side to side, up to 15° either way. No two minutes look the same.
+medium views that the whirlpool still fills from edge to edge, and a view straight down the
+vortex, and banks slowly from side to side, up to 15° either way. No two minutes look the same.
 
 ### How it works
 
