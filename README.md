@@ -57,6 +57,8 @@ breaks into glowing pieces, which stream on to the surface and join the swirl, c
 blue: on an arm they shear away along it and fade in, and in the throat they whip round and go
 down into the dark.
 
+![A big asteroid falling in, lit by the vortex](docs/captures/asteroid-9.png)
+
 ### How it works
 
 The flow has a closed form: r^1.5 falls linearly with age, and a particle orbits at
