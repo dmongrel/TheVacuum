@@ -51,12 +51,22 @@ float armTheta(int i, float r) {
     return frame.arms[i].x + patternAngle() - frame.timing.x * age + turned;
 }
 
+// How much wider than armSpread the arms are at radius r: narrow where they pour into the vortex,
+// widening outward until, near the edge, they all but fill the gaps between them.
+float armWidening(float r) {
+    return 0.7 + 1.1 * smoothstep(rHub() * 1.5, rOut(), r);
+}
+
+// The arms' angular spread (one standard deviation, radians) at radius r.
+float armSpreadAt(float r) { return frame.timing.w * armWidening(r); }
+
 // How strongly the arms cover (r, theta): 1 on an arm's centre line, falling off with the same
 // angular spread the particles have.
 float armDensity(float r, float theta) {
     float sum = 0.0;
+    float spread = armSpreadAt(r);
     for (int i = 0; i < ARM_COUNT; ++i) {
-        float d = wrapPi(theta - armTheta(i, r)) / frame.timing.w;
+        float d = wrapPi(theta - armTheta(i, r)) / spread;
         sum += frame.arms[i].y * exp(-0.5 * d * d);
     }
     return sum;
@@ -182,8 +192,9 @@ float dustExtinction(float r, float theta) {
     float reach = smoothstep(rHub() * 1.4, rHub() * 3.2, r) * (1.0 - smoothstep(rOut() * 0.75, rOut(), r));
     if (reach <= 0.0) return 0.0;
     float lane = 0.0;
+    float spread = armSpreadAt(r);
     for (int i = 0; i < ARM_COUNT; ++i) {
-        float d = (wrapPi(theta - armTheta(i, r)) - 1.1 * frame.timing.w) / (1.2 * frame.timing.w);
+        float d = (wrapPi(theta - armTheta(i, r)) - 1.1 * spread) / (1.2 * spread);
         lane += exp(-0.5 * d * d);
     }
     float patches = flowNoiseLong(r, theta, 11.0, 0.55, 2.5);

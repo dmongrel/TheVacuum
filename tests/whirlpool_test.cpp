@@ -1,5 +1,6 @@
 // Checks the claims the look depends on:
-//  - the camera never goes below the whirlpool, or low enough to see under the mouth of the vortex;
+//  - the camera never goes below the whirlpool, or low enough to see under the mouth of the vortex,
+//    and banks no more than 15 degrees;
 //  - every particle's life starts at the outer edge, passes the lip, and ends at the bottom of the
 //    throat, always moving inward and always turning counter-clockwise;
 //  - the swirl turns the opposite way to the camera's orbit, so it never looks to run backwards.
@@ -26,7 +27,7 @@ int main() {
     const Whirlpool& w = TheWhirlpool();
 
     // The camera, sampled every quarter second over two hours.
-    double minElevation = 90.0, maxElevation = 0.0, minDistance = 1e9, maxDistance = 0.0;
+    double minElevation = 90.0, maxElevation = 0.0, minDistance = 1e9, maxDistance = 0.0, maxBank = 0.0;
     for (double t = 0.0; t < 7200.0; t += 0.25) {
         const CameraPose p = OrbitCamera(t);
         const double     d = std::sqrt(p.eye.x * p.eye.x + p.eye.y * p.eye.y + p.eye.z * p.eye.z);
@@ -35,12 +36,15 @@ int main() {
         maxElevation = std::fmax(maxElevation, e);
         minDistance  = std::fmin(minDistance, d);
         maxDistance  = std::fmax(maxDistance, d);
+        maxBank      = std::fmax(maxBank, std::fabs(p.bankDegrees));
     }
     std::printf("      camera elevation %.1f..%.1f deg, distance %.1f..%.1f\n", minElevation, maxElevation,
                 minDistance, maxDistance);
     Check(minElevation >= kMinElevationDegrees - 0.01, "the camera stays above the whirlpool's plane");
     Check(maxElevation > 70.0, "the camera climbs high enough to look down the vortex");
     Check(minDistance < 14.0 && maxDistance > 35.0, "the camera comes close and goes far");
+    std::printf("      bank up to %.1f deg\n", maxBank);
+    Check(maxBank <= kMaxBankDegrees + 1e-3 && maxBank > 12.0, "the camera banks, within 15 degrees");
 
     // A particle's life.
     const float life = Lifetime(w);

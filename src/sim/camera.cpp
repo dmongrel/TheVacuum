@@ -49,7 +49,16 @@ CameraPose OrbitCamera(double seconds) {
     const double wander = 2.5 * (1.0 - h);
     pose.target = {static_cast<float>(wander * std::sin(kTwoPi * seconds / 140.0)),
                    static_cast<float>(wander * std::cos(kTwoPi * seconds / 190.0)), -0.4f};
-    pose.up     = {0.0f, 0.0f, 1.0f};
+
+    // Bank: roll the level "up" about the line of sight, drifting slowly between the limits.
+    const double bank = kMaxBankDegrees * (2.0 * Wander(seconds, 67.0, 29.0, 1.7) - 1.0);
+    const double b    = bank * kTwoPi / 360.0;
+    const Vec3   f    = Normalize(Sub(pose.target, pose.eye));
+    const Vec3   s    = Normalize(Cross(f, Vec3{0.0f, 0.0f, 1.0f}));
+    const Vec3   u    = Cross(s, f);
+    const float  c = static_cast<float>(std::cos(b)), sn = static_cast<float>(std::sin(b));
+    pose.up          = {u.x * c + s.x * sn, u.y * c + s.y * sn, u.z * c + s.z * sn};
+    pose.bankDegrees = static_cast<float>(bank);
     return pose;
 }
 

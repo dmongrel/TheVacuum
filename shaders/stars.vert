@@ -41,7 +41,10 @@ void main() {
     float u  = max(u0 - frame.flow.y * age, 1e-4);
     float r  = pow(u, 2.0 / 3.0) * (1.0 + a.z);
     float turned = frame.flow.x / frame.flow.y * log(u0 / u);
-    float theta  = frame.arms[arm].x + patternAngle() - frame.timing.x * age + turned + a.y;
+    // A particle's offset from its arm scales with the arm's width there; the diffuse sheet's
+    // offset is its place round the whole whirlpool, so it is left alone.
+    float offset = kind == KIND_DIFFUSE ? a.y : a.y * armWidening(r);
+    float theta  = frame.arms[arm].x + patternAngle() - frame.timing.x * age + turned + offset;
 
     // Ride just above the surface: a thin sheet on the swirl, hugging the walls in the throat.
     float lip   = rHub();

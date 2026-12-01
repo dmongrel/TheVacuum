@@ -14,7 +14,9 @@ renderer and sky.
 About 786,000 particles in a deep electric blue, with brighter near-white blue stars and now and
 then a purplish strand or a glowing lilac ball among them, swirl in three arms around a vortex,
 over a haze of darker blue. Blobs of dark dust, drawn out along the flow, hide parts of the
-swirl. Out on the disc the arms, dim and close to the blue between them, break into lighter
+swirl. The arms are narrow where they pour into the vortex and widen outward until, near the
+edge, they all but fill the gaps between them. Out on the disc the arms, dim and close to the
+blue between them, break into lighter
 blobs of the same shape. They brighten only as they pour into the throat, where their light
 thins into streaks. The brightest part is the lip of the vortex and the way down it.
 
@@ -37,8 +39,8 @@ from above, down its mouth. From high overhead, the vortex descends into blackne
 
 The camera always stays above the whirlpool, at least 14° over its plane. It orbits against the
 swirl, so the swirl never seems to run backwards. It drifts between close passes over the swirl,
-distant views of the whole whirlpool, and a view straight down the vortex. No two minutes look
-the same.
+distant views of the whole whirlpool, and a view straight down the vortex, and banks slowly from
+side to side, up to 15° either way. No two minutes look the same.
 
 ### How it works
 

@@ -13,9 +13,10 @@ struct Mat4 {
 };
 
 struct CameraPose {
-    Vec3 eye;
-    Vec3 target;
-    Vec3 up;
+    Vec3  eye;
+    Vec3  target;
+    Vec3  up;
+    float bankDegrees = 0.0f;  // roll about the line of sight; already applied to `up`
 };
 
 // Where the camera is `seconds` into the run. It always stays above the whirlpool, at least
@@ -25,6 +26,9 @@ struct CameraPose {
 // down the vortex into the dark.
 constexpr double kMinElevationDegrees = 14.0;
 constexpr double kMaxElevationDegrees = 84.0;
+// The camera banks slowly from side to side, never more than this. A roll about the line of sight
+// moves nothing in the scene, so it cannot bring the underside into view.
+constexpr double kMaxBankDegrees = 15.0;
 CameraPose OrbitCamera(double seconds);
 
 Mat4 LookAt(const CameraPose& pose);
